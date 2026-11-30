@@ -28,7 +28,7 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build as gbuild
 
 
-# ---------------------------------------------------------------- Chemins
+
 APP_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / "MonEspace"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -45,7 +45,7 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_NAME = "MonEspace"
 
 
-# ---------------------------------------------------------------- Thèmes
+
 THEMES = {
     "gris_clair": {"bg": "#2c3038", "panel": "#363b44", "text": "#eef0f3", "muted": "#9ca3af",
                    "accent": "#8ea3ff", "input": "#2a2e36", "hover": "#444a55",
@@ -89,7 +89,6 @@ def make_qss(t):
 """
 
 
-# ---------------------------------------------------------------- Traductions
 T = {
     "fr": {
         "tasks": "Tâches", "new_task": "Nouvelle tâche…", "add": "Ajouter", "delete": "Supprimer",
@@ -144,7 +143,6 @@ T = {
 }
 
 
-# ---------------------------------------------------------------- Données
 DEFAULT_DATA = {
     "settings": {"theme": "bleu_nuit", "lang": "fr", "autostart": False, "browser": ""},
     "tasks": [],
@@ -173,7 +171,7 @@ def save_data(data):
     DATA_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-# ---------------------------------------------------------------- Outils visuels
+
 def draw_icon(kind, color, size=22):
     pm = QPixmap(size, size)
     pm.fill(Qt.GlobalColor.transparent)
@@ -303,7 +301,7 @@ class ThemeTile(QFrame):
         self.clicked.emit(self.key)
 
 
-# ---------------------------------------------------------------- Windows
+
 def spotify_running():
     out = subprocess.run(
         ["tasklist", "/FI", "IMAGENAME eq Spotify.exe"],
@@ -376,8 +374,7 @@ def set_autostart(enabled):
         winreg.CloseKey(key)
 
 
-# ---------------------------------------------------------------- Spotify (Windows SMTC)
-# Nécessite winsdk (Python 3.12 recommandé). Sans winsdk, la carte reste vide.
+
 async def spotify_session():
     from winsdk.windows.media.control import (
         GlobalSystemMediaTransportControlsSessionManager as Manager,
@@ -454,7 +451,7 @@ class SpotifyWorker(QThread):
         self.wait(3000)
 
 
-# ---------------------------------------------------------------- Gmail
+
 def get_gmail_service():
     creds = None
     if TOKEN_FILE.exists():
@@ -538,7 +535,7 @@ class SendWorker(QThread):
             self.error.emit(str(e))
 
 
-# ---------------------------------------------------------------- Dialogues
+
 class ShortcutDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
@@ -754,7 +751,7 @@ class SettingsDialog(QDialog):
         }
 
 
-# ---------------------------------------------------------------- Fenêtre principale
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -778,7 +775,6 @@ class MainWindow(QMainWindow):
         if TOKEN_FILE.exists():
             QTimer.singleShot(300, self.load_mails)
 
-    # --- utilitaires
     def lang(self):
         return self.data["settings"]["lang"]
 
@@ -803,7 +799,6 @@ class MainWindow(QMainWindow):
         self.sp_worker.stop()
         super().closeEvent(e)
 
-    # --- construction
     def build(self):
         th = self.theme()
         self.setStyleSheet(make_qss(th))
@@ -900,7 +895,6 @@ class MainWindow(QMainWindow):
             save_data(self.data)
             self.build()
 
-    # --- tâches
     def card_tasks(self):
         frame, lay = self.card(self.t("tasks"))
         row = QHBoxLayout()
@@ -954,7 +948,7 @@ class MainWindow(QMainWindow):
         self.data["tasks"] = tasks
         save_data(self.data)
 
-    # --- notes
+   
     def card_notes(self):
         frame, lay = self.card(self.t("notes"))
         self.notes = QTextEdit()
@@ -970,7 +964,7 @@ class MainWindow(QMainWindow):
         self.data["notes"] = self.notes.toPlainText()
         save_data(self.data)
 
-    # --- Spotify
+   
     def card_spotify(self):
         th = self.theme()
         self._sp_key = None
@@ -1071,7 +1065,7 @@ class MainWindow(QMainWindow):
             self.sp_bar.setValue(int(cur / end * 1000))
         self.sp_time.setText(f"{mmss(cur)} / {mmss(end)}")
 
-    # --- Gmail
+
     def card_mail(self):
         frame, lay = self.card(self.t("mail_title"))
         self.mail_status = QLabel("")
@@ -1172,7 +1166,6 @@ class MainWindow(QMainWindow):
             self.send_worker.error.connect(lambda m: self.mail_status.setText(self.t("gmail_error") + m))
             self.send_worker.start()
 
-    # --- raccourcis
     def add_shortcut(self):
         dlg = ShortcutDialog(self)
         if dlg.exec() == QDialog.DialogCode.Accepted:
@@ -1193,7 +1186,7 @@ class MainWindow(QMainWindow):
         except OSError as e:
             QMessageBox.warning(self, "", str(e))
 
-    # --- paramètres
+   
     def open_settings(self):
         dlg = SettingsDialog(self, self.data["settings"])
         if dlg.exec() == QDialog.DialogCode.Accepted:
