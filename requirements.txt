@@ -2,3 +2,5 @@ PySide6
 google-api-python-client
 google-auth-httplib2
 google-auth-oauthlib
+PyInstaller
+icalendar>=6,<8
